@@ -5,7 +5,12 @@ await writeFile(
   new URL('../dist/server/index.js', import.meta.url),
   `export default {
   async fetch(request, env) {
-    return env.ASSETS.fetch(request)
+    const response = await env.ASSETS.fetch(request)
+    if (response.status !== 404 || request.method !== 'GET') return response
+
+    const fallbackUrl = new URL(request.url)
+    fallbackUrl.pathname = '/index.html'
+    return env.ASSETS.fetch(new Request(fallbackUrl, request))
   }
 }\n`,
 )
